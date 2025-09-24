@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Checkout</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h1>Pay with Razorpay</h1>
+    <p>Order ID: {{.OrderID}}</p>
+    <p>Amount: ₹{{.FinalPrice}}</p>
+    
+    <button id="rzp-button">Pay Now</button>
+    
+    <p>Already have an account? <a href="/user/login">Login here</a></p>
+
+    <form id="verify-form" method="POST" action="/user/status_update" style="display:none;">
+        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+        <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+        <input type="hidden" name="order_id" id="order_id" value="{{.OrderID}}">
+        <input type="hidden" name="payment_id" id="payment_id" value="{{.PaymentID}}">
+    </form>
+
+<script>
+    console.log("Razorpay Key:", "{{.RazorpayKey}}");
+    console.log("Amount:", Number("{{.Total}}"));
+    
+    var options = {
+        key: "{{.RazorpayKey}}",
+        amount: Number("{{.Total}}"),
+        currency: "INR",
+        order_id: "{{.RazorID}}",
+        name: "Your Store",
+        description: "Payment for Order #{{.OrderID}}",
+        handler: function(response) {
+            console.log("Payment successful:", response);
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('verify-form').submit();
+        },
+        prefill: {
+            name: "{{.Username}}",
+            email: "customer@example.com",
+            contact: "9999999999"
+        },
+        theme: {
+            color: "#F37254"
+        }
+    };
+    
+    console.log("Razorpay options:", JSON.stringify(options));
+    var rzp1 = new Razorpay(options);
+    
+    document.getElementById('rzp-button').onclick = function(e) {
+        rzp1.open();
+        e.preventDefault();
+    };
+
+    rzp1.on('payment.failed', function(response) {
+        console.error("Payment failed:", response.error);
+        alert('Payment failed: ' + response.error.description + ' (Code: ' + response.error.code + ')');
+    });
+</script>
+</body>
+</html>

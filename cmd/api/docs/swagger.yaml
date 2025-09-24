@@ -1,0 +1,1187 @@
+definitions:
+  handler.OrderReq:
+    properties:
+      address_id:
+        type: integer
+      coupon_id:
+        type: integer
+      payment_method_id:
+        type: integer
+    required:
+    - address_id
+    - payment_method_id
+    type: object
+  models.AddAddress:
+    properties:
+      city:
+        type: string
+      house_name:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      pin:
+        type: string
+      state:
+        type: string
+      street:
+        type: string
+    required:
+    - city
+    - house_name
+    - name
+    - phone
+    - pin
+    - state
+    - street
+    type: object
+  models.AddInventories:
+    properties:
+      category_id:
+        minimum: 1
+        type: integer
+      price:
+        minimum: 0
+        type: number
+      product_name:
+        type: string
+      size:
+        type: string
+      stock:
+        minimum: 0
+        type: integer
+    required:
+    - category_id
+    - price
+    - product_name
+    - size
+    - stock
+    type: object
+  models.Cart:
+    properties:
+      products_id:
+        type: integer
+      quantity:
+        type: integer
+    type: object
+  models.CatRes:
+    properties:
+      category_name:
+        type: string
+    type: object
+  models.ChangePassword:
+    properties:
+      old_password:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      resetted_password:
+        type: string
+    required:
+    - old_password
+    - password
+    - resetted_password
+    type: object
+  models.Edit:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+    required:
+    - email
+    - name
+    - phone
+    type: object
+  models.InventoryUpdate:
+    properties:
+      product_id:
+        type: integer
+      stock:
+        type: integer
+    type: object
+  models.OTPData:
+    properties:
+      phone:
+        type: string
+    required:
+    - phone
+    type: object
+  models.SearchItems:
+    properties:
+      product_name:
+        type: string
+    type: object
+  models.SetNewName:
+    properties:
+      current:
+        type: string
+      new:
+        type: string
+    type: object
+  models.TokenUsers:
+    properties:
+      token:
+        type: string
+      users:
+        $ref: '#/definitions/models.UserDetailsResponse'
+    type: object
+  models.UserDetails:
+    properties:
+      blocked:
+        type: boolean
+      confirmPassword:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      isAdmin:
+        type: boolean
+      mobile:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  models.UserDetailsResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      phone:
+        type: string
+    type: object
+  models.UserLogin:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  models.VerifyData:
+    properties:
+      code:
+        type: string
+      phone:
+        type: string
+    required:
+    - code
+    - phone
+    type: object
+  response.Response:
+    properties:
+      data: {}
+      error: {}
+      message:
+        type: string
+      status_code:
+        type: integer
+    type: object
+info:
+  contact:
+    name: API Support
+  description: This is an ecommerce server API
+  title: Ecommerce API
+  version: "1.0"
+paths:
+  /admin/category:
+    delete:
+      consumes:
+      - application/json
+      description: Delete an existing category.
+      parameters:
+      - description: ID of the category to be deleted
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully deleted the Category
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided are in the wrong format or Could not delete
+            the Category
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Delete Category
+      tags:
+      - Admin Category Management
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all categories.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully got all categories
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided are in the wrong format or Could not retrieve
+            categories
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Get Categories
+      tags:
+      - Admin Category Management
+    post:
+      consumes:
+      - application/json
+      description: Add a new category.
+      parameters:
+      - description: Category details to be added in JSON format
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/models.CatRes'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully added Category
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided are in the wrong format or Could not add the
+            Category
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Add Category
+      tags:
+      - Admin Category Management
+    put:
+      consumes:
+      - application/json
+      description: Update the name of an existing category.
+      parameters:
+      - description: Category name details in JSON format
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.SetNewName'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully renamed the category
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided are in the wrong format or Could not update
+            the Category
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Update Category
+      tags:
+      - Admin Category Management
+  /admin/inventories:
+    delete:
+      consumes:
+      - application/json
+      description: Delete an existing inventory item.
+      parameters:
+      - description: ID of the inventory item to delete
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Inventory item successfully deleted
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Inventory item not found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to delete the inventory item
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Delete Inventory
+      tags:
+      - Admin Product Management
+    get:
+      consumes:
+      - application/json
+      description: Get a paginated list of products.
+      parameters:
+      - description: 'Page number for pagination (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Number of products per page (default: 5)'
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product list retrieved successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to retrieve the product list
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: List Products
+      tags:
+      - Admin Product Management
+  /admin/inventories/json:
+    post:
+      consumes:
+      - application/json
+      - application/json
+      description: |-
+        Add a new inventory item using JSON format
+        Add a new inventory item using JSON format
+      parameters:
+      - description: Inventory details in JSON format
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.AddInventories'
+      - description: Inventory details in JSON format
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.AddInventories'
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: Successfully added Product
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to add the product
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      - BearerTokenAuth: []
+      summary: Add Inventory (JSON)
+      tags:
+      - Admin Product Management
+      - Admin Product Management
+  /admin/inventories/stock:
+    put:
+      consumes:
+      - application/json
+      description: Update the stock of an existing inventory item.
+      parameters:
+      - description: Inventory update details in JSON format
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.InventoryUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Inventory stock successfully updated
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Inventory item not found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to update the inventory stock
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Update Inventory
+      tags:
+      - Admin Product Management
+  /admin/offer/expire-category-offer:
+    delete:
+      consumes:
+      - application/json
+      description: Expire a category offer by providing its ID.
+      parameters:
+      - description: ID of the category offer to expire
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully made category offer invalid
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to expire category offer
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Expire Category Offer
+      tags:
+      - Admin Offer Management
+  /admin/offer/expire-product-offer:
+    delete:
+      consumes:
+      - application/json
+      description: Expire a product offer by providing its ID.
+      parameters:
+      - description: ID of the product offer to expire
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully made product offer invalid
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to expire product offer
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Expire Product Offer
+      tags:
+      - Admin Offer Management
+  /admin/offer/get-category-offer:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all category offers.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully got all offers
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Failed to retrieve offers
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Get Category Offer
+      tags:
+      - Admin Offer Management
+  /admin/order/status:
+    post:
+      consumes:
+      - application/json
+      description: Approve an order by updating its status.
+      parameters:
+      - description: Order ID to be approved
+        in: query
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully approved the order
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid input or error approving the order
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Approve Order
+      tags:
+      - Admin Order Management
+  /inventory/filter-by-price:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve products within the specified minimum and maximum price
+        range. Both parameters are required.
+      parameters:
+      - description: Minimum price value
+        in: query
+        minimum: 0
+        name: min_price
+        required: true
+        type: integer
+      - description: Maximum price value
+        in: query
+        minimum: 0
+        name: max_price
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved filtered products list
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Products cannot be displayed
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Filter products by price range
+      tags:
+      - Inventory Management
+  /user/cart:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve the products in the user's shopping cart
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Products in the shopping cart retrieved successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Failed to retrieve the shopping cart
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Retrieve user's shopping cart
+      tags:
+      - User Cart Management
+    put:
+      consumes:
+      - application/json
+      description: Update the quantity of a product in the user's cart
+      parameters:
+      - description: Inventory ID of the product
+        in: query
+        name: inventory
+        required: true
+        type: integer
+      - description: New quantity of the product
+        in: query
+        name: quantity
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Quantity updated successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request or missing parameters
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden, user not authenticated
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Update product quantity
+      tags:
+      - User Cart Management
+  /user/cart/remove:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a product from the user's shopping cart by specifying cart
+        and inventory IDs
+      parameters:
+      - description: ID of the inventory to be removed from the cart
+        in: query
+        name: inventory_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product successfully removed from the shopping cart
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request or missing parameters
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Product or cart not found
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Remove product from cart
+      tags:
+      - User Cart Management
+  /user/check-out:
+    get:
+      consumes:
+      - application/json
+      description: Process the checkout for the user and retrieve the checkout details.
+      parameters:
+      - description: User ID obtained from authentication
+        in: header
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved checkout details
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Could not open checkout
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Checkout
+      tags:
+      - User Cart Management
+  /user/check-out/order:
+    post:
+      consumes:
+      - application/json
+      description: Place an order for items in the user's cart.
+      parameters:
+      - description: Order details including address, payment method, and coupon ID
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/handler.OrderReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Order placed successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid input or error placing the order
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Order Items From Cart
+      tags:
+      - User Order Management
+  /user/check-out/print:
+    get:
+      consumes:
+      - application/json
+      description: Generate and download the invoice for a specific order.
+      parameters:
+      - description: Order ID for which the invoice should be generated
+        in: query
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/pdf
+      responses:
+        "200":
+          description: Invoice PDF
+          schema:
+            type: file
+        "400":
+          description: Error in processing the request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Error generating or downloading the invoice
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Print Invoice
+      tags:
+      - User Order Management
+  /user/home/addcart:
+    post:
+      consumes:
+      - application/json
+      description: Add a product to the user's shopping cart.
+      parameters:
+      - description: Product details to be added to the cart in JSON format
+        in: body
+        name: cart
+        required: true
+        schema:
+          $ref: '#/definitions/models.Cart'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully added to cart
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: User ID not found in the context, User ID not in the right
+            format, Failed to parse request JSON, or Could not add to the cart
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Add to Cart
+      tags:
+      - User Cart Management
+  /user/login:
+    post:
+      consumes:
+      - application/json
+      description: Logs in a user with provided credentials
+      parameters:
+      - description: User login details in JSON format
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserLogin'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User details logged in successfully
+          schema:
+            $ref: '#/definitions/models.UserDetails'
+        "400":
+          description: Invalid request or constraints not satisfied
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 'Unauthorized: Invalid credentials'
+          schema:
+            $ref: '#/definitions/models.UserDetails'
+      summary: Log in a user
+      tags:
+      - User
+  /user/otplogin:
+    post:
+      consumes:
+      - application/json
+      description: Send OTP to the specified phone number for verification.
+      parameters:
+      - description: Phone number details in JSON format
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.OTPData'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP sent successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided in wrong format or Could not send OTP
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Send OTP
+      tags:
+      - User
+  /user/product/filter:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of products based on the specified category ID.
+      parameters:
+      - description: Category ID for filtering products
+        in: query
+        name: category_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Products list retrieved successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid category ID or products cannot be displayed
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Error in retrieving products
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Filter Products by Category
+      tags:
+      - User Product Management
+  /user/product/search:
+    post:
+      consumes:
+      - application/json
+      description: Retrieve product details based on a prefix search for the product
+        name.
+      parameters:
+      - description: Prefix for product name search
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.SearchItems'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product details retrieved successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request format or fields provided in the wrong format
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Could not retrieve products by prefix search
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Search Products
+      tags:
+      - User Product Management
+  /user/profile/addaddress:
+    post:
+      consumes:
+      - application/json
+      description: Add a new address to the user's profile by providing address details
+      parameters:
+      - description: Address details to be added
+        in: body
+        name: address
+        required: true
+        schema:
+          $ref: '#/definitions/models.AddAddress'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Address successfully added
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid request or missing parameters
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden, user not authenticated
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Add new address
+      tags:
+      - User Profile Management
+  /user/profile/address:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve user addresses by ID
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User addresses retrieved successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Failed to retrieve user addresses
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Get user addresses
+      tags:
+      - User Profile Management
+  /user/profile/details:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve user details by ID
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User details retrieved successfully
+          schema:
+            $ref: '#/definitions/models.UserDetailsResponse'
+        "400":
+          description: Failed to retrieve user details
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Get user details
+      tags:
+      - User Profile Management
+  /user/profile/edit/:
+    patch:
+      consumes:
+      - application/json
+      description: Edit details of the authenticated user.
+      parameters:
+      - description: User details to be edited
+        in: body
+        name: edit
+        required: true
+        schema:
+          $ref: '#/definitions/models.Edit'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Details edited successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Invalid input or error updating values
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Edit User Details
+      tags:
+      - User Profile Management
+  /user/profile/order/return:
+    patch:
+      consumes:
+      - application/json
+      description: Initiate the return process for an order by updating its status.
+      parameters:
+      - description: Order ID to be returned
+        in: query
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully initiated the return process
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Error initiating the return process
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Return Order
+      tags:
+      - User Order Management
+  /user/profile/security/change-password:
+    put:
+      consumes:
+      - application/json
+      description: Change user password by ID
+      parameters:
+      - description: Change password payload
+        in: body
+        name: changePasswordBody
+        required: true
+        schema:
+          $ref: '#/definitions/models.ChangePassword'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password changed successfully
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Failed to change user password
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Change user password
+      tags:
+      - User Profile Management
+  /user/signup:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: User details in JSON format
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserDetails'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User signed up successfully
+          schema:
+            $ref: '#/definitions/models.UserDetails'
+        "400":
+          description: Invalid request or constraints not satisfied
+          schema:
+            $ref: '#/definitions/models.TokenUsers'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.TokenUsers'
+      summary: Register a new user
+      tags:
+      - User
+  /user/verifyotp:
+    post:
+      consumes:
+      - application/json
+      description: Verify the provided OTP code for user authentication.
+      parameters:
+      - description: Verification code details in JSON format
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.VerifyData'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully verified OTP
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Fields provided in wrong format or Could not verify OTP
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Verify OTP
+      tags:
+      - User
+  /wishlist:
+    get:
+      operationId: GetWishListI
+      responses:
+        "200":
+          description: Wish list is empty
+        "400":
+          description: faild to get user wish list items
+      security:
+      - ApiKeyAuth: []
+      summary: api get all wish list items of user
+      tags:
+      - Wishlist
+  /wishlist/{id}:
+    post:
+      consumes:
+      - application/json
+      description: Add a product to the authenticated user's wishlist using product
+        ID
+      parameters:
+      - description: Product Inventory ID
+        format: uint
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully added to wishlist
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Something went wrong while adding to wishlist
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: User not authorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Invalid user ID format
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerTokenAuth: []
+      summary: Add item to wishlist
+      tags:
+      - Wishlist Management
+securityDefinitions:
+  BearerTokenAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
